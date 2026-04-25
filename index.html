@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CAG Mind Map</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap');
+
+  :root {
+    --bg: #0e0c14;
+    --card: #16131f;
+    --border: #2a2540;
+    --u1: #c084fc;
+    --u1-dim: #7c3aed22;
+    --u2: #f472b6;
+    --u2-dim: #ec489922;
+    --u3: #34d399;
+    --u3-dim: #10b98122;
+    --u4: #60a5fa;
+    --u4-dim: #3b82f622;
+    --text: #e2dff0;
+    --muted: #8b85a8;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 3rem;
+  }
+
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    background: linear-gradient(135deg, #c084fc, #f472b6, #60a5fa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 0.4rem;
+  }
+
+  header p {
+    color: var(--muted);
+    font-size: 0.9rem;
+    letter-spacing: 0.05em;
+  }
+
+  .units-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+    max-width: 1300px;
+    margin: 0 auto;
+  }
+
+  .unit-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .unit-card:hover { transform: translateY(-2px); }
+
+  .unit-header {
+    padding: 1.2rem 1.4rem;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    cursor: pointer;
+    user-select: none;
+    position: relative;
+  }
+
+  .unit-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1;
+    opacity: 0.25;
+    position: absolute;
+    right: 1.4rem;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  .unit-badge {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+
+  .unit-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.3;
+    flex: 1;
+    padding-right: 2rem;
+  }
+
+  .unit-hours {
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-top: 0.15rem;
+    font-weight: 400;
+  }
+
+  /* unit color theming */
+  .u1 .unit-header { background: linear-gradient(135deg, #1a1228, #1e1530); border-bottom: 1px solid #3d2a6a; }
+  .u1 .unit-badge { background: var(--u1-dim); color: var(--u1); }
+  .u1 .unit-title { color: var(--u1); }
+  .u1 .unit-num { color: var(--u1); }
+  .u1 .topic-dot { background: var(--u1); }
+  .u1 .subtopic::before { border-color: var(--u1); }
+  .u1 .section-label { color: var(--u1); border-color: #3d2a6a; background: var(--u1-dim); }
+
+  .u2 .unit-header { background: linear-gradient(135deg, #1e1020, #211226); border-bottom: 1px solid #6a2a52; }
+  .u2 .unit-badge { background: var(--u2-dim); color: var(--u2); }
+  .u2 .unit-title { color: var(--u2); }
+  .u2 .unit-num { color: var(--u2); }
+  .u2 .topic-dot { background: var(--u2); }
+  .u2 .subtopic::before { border-color: var(--u2); }
+  .u2 .section-label { color: var(--u2); border-color: #6a2a52; background: var(--u2-dim); }
+
+  .u3 .unit-header { background: linear-gradient(135deg, #0e1e1a, #0f211c); border-bottom: 1px solid #1a5c44; }
+  .u3 .unit-badge { background: var(--u3-dim); color: var(--u3); }
+  .u3 .unit-title { color: var(--u3); }
+  .u3 .unit-num { color: var(--u3); }
+  .u3 .topic-dot { background: var(--u3); }
+  .u3 .subtopic::before { border-color: var(--u3); }
+  .u3 .section-label { color: var(--u3); border-color: #1a5c44; background: var(--u3-dim); }
+
+  .u4 .unit-header { background: linear-gradient(135deg, #0e1822, #0f1d2a); border-bottom: 1px solid #1a3a6a; }
+  .u4 .unit-badge { background: var(--u4-dim); color: var(--u4); }
+  .u4 .unit-title { color: var(--u4); }
+  .u4 .unit-num { color: var(--u4); }
+  .u4 .topic-dot { background: var(--u4); }
+  .u4 .subtopic::before { border-color: var(--u4); }
+  .u4 .section-label { color: var(--u4); border-color: #1a3a6a; background: var(--u4-dim); }
+
+  .unit-body { padding: 1.2rem 1.4rem; }
+
+  .section-label {
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 0.25rem 0.6rem;
+    border-radius: 5px;
+    border: 1px solid;
+    display: inline-block;
+    margin-bottom: 0.8rem;
+    margin-top: 1rem;
+  }
+
+  .section-label:first-child { margin-top: 0; }
+
+  .topic {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    margin-bottom: 0.5rem;
+    cursor: pointer;
+  }
+
+  .topic-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    margin-top: 0.45rem;
+    flex-shrink: 0;
+    transition: transform 0.15s;
+  }
+
+  .topic:hover .topic-dot { transform: scale(1.5); }
+
+  .topic-text {
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.4;
+  }
+
+  .subtopics {
+    margin-left: 1.2rem;
+    margin-bottom: 0.5rem;
+    display: none;
+  }
+
+  .subtopics.open { display: block; }
+
+  .subtopic {
+    font-size: 0.78rem;
+    color: var(--muted);
+    padding: 0.2rem 0 0.2rem 0.8rem;
+    position: relative;
+    line-height: 1.4;
+  }
+
+  .subtopic::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0.55rem;
+    width: 5px; height: 1px;
+    border-top: 1px solid;
+    opacity: 0.4;
+  }
+
+  .toggle-hint {
+    font-size: 0.72rem;
+    color: var(--muted);
+    opacity: 0.6;
+    margin-left: auto;
+    flex-shrink: 0;
+    margin-top: 0.3rem;
+  }
+
+  .expand-all-btn {
+    display: block;
+    margin: 0 auto 2rem;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 0.5rem 1.4rem;
+    border-radius: 20px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.8rem;
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    transition: border-color 0.2s, color 0.2s;
+  }
+
+  .expand-all-btn:hover { border-color: #c084fc; color: #c084fc; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Counselling Across Groups</h1>
+  <p>Semester VI — Mind Map by Unit</p>
+</header>
+
+<button class="expand-all-btn" onclick="toggleAll()">Expand All Subtopics</button>
+
+<div class="units-grid">
+
+  <!-- UNIT I -->
+  <div class="unit-card u1">
+    <div class="unit-header">
+      <div class="unit-badge">🧑‍🤝‍🧑</div>
+      <div>
+        <div class="unit-title">Introduction to Group Counselling</div>
+        <div class="unit-hours">Unit I · 13 hours</div>
+      </div>
+      <div class="unit-num">I</div>
+    </div>
+    <div class="unit-body">
+
+      <div class="section-label">A — Group Counselling</div>
+
+      <div class="topic" onclick="toggle(this)">
+        <div class="topic-dot"></div>
+        <div class="topic-text">Definition & Goals (Gazda)</div>
+        <span class="toggle-hint">▾</span>
+      </div>
+      <div class="subtopics">
+        <div class="subtopic">Dynamic interpersonal process</div>
+        <div class="subtopic">Permissiveness, catharsis, mutual trust</div>
+        <div class="subtopic">4–12 members; preventive in nature</div>
+        <div class="subtopic">Problem-centred, feeling-oriented</div>
+      </div>
+
+      <div class="topic" onclick="toggle(this)">
+        <div class="topic-dot"></div>
+        <div class="topic-text">Types of Groups</div>
+        <span class="toggle-hint">▾</span>
+      </div>
+      <div class="subtopics">
+        <div class="subtopic">T-Groups (Training) — NTL 1947</div>
+        <div class="subtopic">Personal Growth / Encounter Groups</div>
+        <div class="subtopic">Family Group Consultation</div>
+        <div class="subtopic">Group Therapy</div>
+        <div class="subtopic">Special Therapy Groups (e.g. AA)</div>
+        <div class="subtopic">Marathon Groups</div>
+      </div>
+
+      <div class="topic" onclick="toggle(this)">
+        <div class="topic-dot"></div>
+        <div class="topic-text">Operational Practices</div>
+        <span class="toggle-hint">▾</span>
+      </div>
+      <div class="subtopics">
+        <div class="subtopic">Selecting members (who to exclude)</div>
+        <div class="subtopic">Size: 6–12 members</div>
+        <div class="subtopic">Length: 1–1.5 hr adults / 30–45 min children</div>
+        <div class="subtopic">Closed vs Continuous groups</div>
+        <div class="subtopic">Developing the relationship</div>
+        <div class="subtopic">Counsellor's responsibility (Bach's do's & don'ts)</div>
+        <div class="subtopic">Client's responsibility & group roles</div>
+        <div class="subtopic">Role playing — process, when to use</div>
+        <div class="subtopic">Termination & evaluation</div>
+      </div>
+
+      <div class="topic" onclick="toggle(this)">
+        <div class="topic-dot"></div>
+        <div class="topic-text">Group Member Roles</div>
+        <span class="toggle-hint">▾</span>
+      </div>
+      <div class="subtopics">
+        <div class="subtopic">Task Roles: initiator, information seeker, elaborator, recorder…</div>
+        <div class="subtopic">Vitalizing Roles: encourager, harmonizer, gatekeeper…</div>
+        <div class="subtopic">Antigroup Roles: aggressor, blocker, dominator…</div>
+      </div>
+
+      <div class="topic" onclick="toggle(this)">
+        <div class="topic-dot"></div>
+        <div class="topic-text">Values & Limitations</div>
+        <span class="toggle-hint">▾</span>
+      </div>
+      <div class="subtopics">
+        <div class="subtopic">Spreads counsellor's effect; peer acceptance</div>
+        <div class="subtopic">Limitations: diffused contact, personal problems secondary</div>
+      </div>
+
+      <div class="section-label">B — Ethics</div>
+
+      <div class="topic" onclick="toggle(this)">
+        <div class="topic-dot"></div>
+        <div class="topic-text">Definitions: Ethics, Morality, Law</div>
+        <span class="toggle-hint">▾</span>
+      </div>
+      <div class="subtopics">
+        <div class="subtopic">Ethics = prescribed professional standards</div>
+        <div class="subtopic">Morals = individual right/wrong principles</div>
+        <div class="subtopic">Law = legal codification; not always = ethical</div>
+      </div>
+
+      <div class="topic" onclick="toggle(this)">
+        <div class="topic-dot"></div>
+        <div class="topic-text">Ethical Principles in Counselling</div>
+        <span class="toggle-hint">▾</span>
+      </div>
+      <div class="subtopics">
+        <div class="subtopic">Confidentiality & Privileged Communication</div>
+        <div class="subtopic">Autonomy (self-determination)</div>
+        <div class="subtopic">Beneficence (act in client's best interest)</div>
+        <div class="subtopic">Non-maleficence (avoid harm/exploitation)</div>
+        <div class="subtopic">Justice (fair, impartial service)</div>
+        <div class="subtopic">Self-Respect (practitioner self-care)</div>
+      </div>
+
+      <div class="topic" onclick="toggle(this)">
+        <div class="topic-dot"></div>
+        <div class="topic-text">Professional Codes of Ethics (ACA)</div>
+        <span class="toggle-hint">▾</span>
+      </div>
+      <div class="subtopics">
+        <div class="subtopic">9 Sections: A (relationship) to I (resolving issues)</div>
+        <div class="subtopic">Sec H: NEW — distance counselling & social media</div>
+        <div class="subtopic">Limitations of ethical codes</div>
+      </div>
+
+      <div class="topic" onclick="toggle(this)">
+        <div class="topic-dot"></div>
+        <div class="topic-text">Mental Health Care Act, 2017 (India)</div>
+        <span class="toggle-hint">▾</span>
+      </div>
+      <div class="subtopics">
+        <div class="subtopic">Passed 7 Apr 2017; in force 7 Jul 2018</div>
+        <div class="subtopic">Supersedes Mental Health Act, 1987</div>
+        <div class="subtopic">10 Rights: advance directive, access, free healthcare</div>
+        <div class="subtopic">Right to live in community, dignity, information</div>
+        <div class="subtopic">Right to confidentiality, legal aid, non-discrimination</div>
+        <div class="subtopic">Prohibits ECT for children</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- UNIT II -->
+  <div class="unit-card u2">
+    <div class="unit-header">
+      <div class="unit-badge">💬</div>
+      <div>
+        <div class="unit-title">Counselling Special Groups</div>
+        <div class="unit-hours">Unit II · 12 hours</div>
+      </div>
+      <div class="unit-num">II</div>
+    </div>
+    <div class="unit-body">
+
+      <div class="section-label">Marriage Counselling</div>
+
+      <div class="topic" onclick="toggle(this)">
+        <div class="topic-dot"></div>
+        <div class="topic-text">Issues Addressed (15 types)</div>
+        <span class="toggle-hint">▾</span>
+      </div>
+      <div class="subtopics">
+        <div class="subtopic">Communication, conflict resolution, intimacy</div>
+        <div class="subtopic">Infidelity, life transitions, parenting</div>
+        <div class="subtopic">Financial stress, emotional distance</div>
+        <div class="subtopic">Cultural/religious differences, addiction, sexual dysfunction</div>
+      </div>
+
+      <div class="topic" onclick="toggle(this)">
+        <div class="topic-dot"></div>
+        <div class="topic-text">Gottman Method</div>
+        <span class="toggle-hint">▾</span>
+      </div>
+      <div class="subtopics">
+        <div class="subtopic">Sound Relationship House (7 levels)</div>
+        <div class="subtopic">Four Horsemen: Criticism, Contempt, Defensiveness, Stonewalling</div>
+        <div class="subtopic">Based on 40+ years of research</div>
+      </div>
+
+      <div class="topic" onclick="toggle(this)">
+        <div class="topic-dot"></div>
+        <div class="topic-text">EFT (Sue Johnson & Les Greenberg)</div>
+        <span class="toggle-hint">▾</span>
+      </div>
+      <div class="subtopics">
+        <div class="subtopic">Grounded in attachment theory</div>
+        <div class="subtopic">Stage 1: De-escalation</div>
+        <div class="subtopic">Stage 2: Restructuring</div>
+        <div class="subtopic">Stage 3: Consolidation</div>
+      </div>
+
+      <div class="topic" onclick="toggle(this)">
+        <div class="topic-dot"></div>
+        <div class="topic-text">Other Therapies for Marriage</div>
+        <span class="toggle-hint">▾</span>
+      </div>
+      <div class="subtopics">
+        <div class="subtopic">CBT — cognitive restructuring, behavioural experiments</div>
+        <div class="subtopic">BCT — operant conditioning, communication skills</div>
+        <div class="subtopic">SFT — future-focused, solution-oriented</div>
+        <div class="subtopic">Psychodynamic — unconscious processes, past experiences</div>
+      </div>
+
+      <div class="section-label">Grief & Bereavement</div>
+
+      <div class="topic" onclick="toggle(this)">
+        <div class="topic-dot"></div>
+        <div class="topic-text">Who Needs It & Benefits</div>
+        <span class="toggle-hint">▾</span>
+      </div>
+      <div class="subtopics">
+        <div class="subtopic">Individuals, partners, parents, children, anticipated loss</div>
+        <div class="subtopic">Reduces distress, builds coping, honours memory</div>
+      </div>
+
+      <div class="topic" onclick="toggle(this)">
+        <div class="topic-dot"></div>
+        <div class="topic-text">Techniques & Types</div>
+        <span class="toggle-hint">▾</span>
+      </div>
+      <div class="subtopics">
+        <div class="subtopic">Talk therapy, grief education, coping skills, social connection</div>
+        <div class="subtopic">Children: play therapy, individual, group, family</div>
+        <div class="subtopic">Adults: CBT, IPT, Mindfulness (MBSR/MBCT), Narrative, Existential</div>
+        <div class="subtopic">Attachment-based, expressive therapies, group therapy</div>
+        <div class="subtopic">DBT (Marsha Linehan)</div>
+        <div class="subtopic">SFBT — 6–12 sessions, strengths-based</div>
+      </div>
+
+      <div class="section-label">Trauma Counselling</div>
+
+      <div class="topic" onclick="toggle(this)">
+        <div class="topic-dot"></div>
+        <div class="topic-text">Types of Trauma</div>
+        <span class="toggle-hint">▾</span>
+      </div>
+      <div class="subtopics">
+        <div class="subtopic">By Duration: Acute / Chronic / Complex</div>
+        <div class="subtopic">By Cause: Physical / Emotional / Sexual</div>
+        <div class="subtopic">Others: Medical / Attachment / Secondary</div>
+      </div>
+
+      <div class="topic" onclick="toggle(this)">
+        <div class="topic-dot"></div>
+        <div class="topic-text">Key Aspects & Therapies</div>
+        <span class="toggle-hint">▾</span>
+      </div>
+      <div class="subtopics">
+        <div class="subtopic">Safe space, trauma-informed care, psychoeducation</div>
+        <div class="subtopic">EMDR — bilateral stimulation, memory reprocessing</div>
+        <div class="subtopic">SET (Somatic Experiencing) — Dr. Peter Levine</div>
+        <div class="subtopic">Exposure Therapy — imaginal & in vivo</div>
+      </div>
+
+      <div class="section-label">Family Counselling</div>
+
+      <div class="topic" onclick="toggle(this)">
+        <div class="topic-dot"></div>
+        <div class="topic-text">Issues & Systemic Principles</div>
+        <span class="toggle-hint">▾</span>
+      </div>
+      <div class="subtopics">
+        <div class="subtopic">Conflict, mental health, life transitions, trauma</div>
+        <div class="subtopic">Circular causality, family as system</div>
+      </div>
+
+      <div class="topic" onclick="toggle(this)">
+        <div class="topic-dot"></div>
+        <div class="topic-text">Types of Family Therapy</div>
+        <span class="toggle-hint">▾</span>
+      </div>
+      <div class="subtopics">
+        <div class="subtopic">Structural (Salvador Minuchin) — boundaries, hierarchy</div>
+        <div class="subtopic">Strategic (Jay Haley / Erickson) — directives, paradoxical interventions</div>
+        <div class="subtopic">Narrative (White & Epston) — externalizing, re-authoring</div>
+        <div class="subtopic">Bowenian (Murray Bowen) — differentiation, genograms, triangulation</div>
+      </div>
+
+      <div class="section-label">Persons with Disabilities</div>
+
+      <div class="topic" onclick="toggle(this)">
+        <div class="topic-dot"></div>
+        <div class="topic-text">Types & Need for Counselling</div>
+        <span class="toggle-hint">▾</span>
+      </div>
+      <div class="subtopics">
+        <div class="subtopic">Physical, sensory, intellectual, developmental</div>
+        <div class="subtopic">Psychiatric, neurological, chronic health</div>
+        <div class="subtopic">Emotional support, identity, advocacy, self-esteem</div>
+      </div>
+
+      <div class="section-label">Queer Affirmative Counselling</div>
+
+      <div class="topic" onclick="toggle(this)">
+        <div class="topic-dot"></div>
+        <div class="topic-text">Tenets of QACP</div>
+        <span class="toggle-hint">▾</span>
+      </div>
+      <div class="subtopics">
+        <div class="subtopic">Affirmative language, inclusive setup</div>
+        <div class="subtopic">Avoid assumptions, challenge misinformation</div>
+        <div class="subtopic">Facilitate self-acceptance, community resources</div>
+        <div class="subtopic">Confidentiality, self-awareness</div>
+      </div>
+
+      <div class="topic" onclick="toggle(this)">
+        <div class="topic-dot"></div>
+        <div class="topic-text">Therapies Used</div>
+        <span class="toggle-hint">▾</span>
+      </div>
+      <div class="subtopics">
+        <div class="subtopic">Affirmative CBT — identity as strength, ABC model</div>
+        <div class="subtopic">Person-Centred — 6 phases (Manshadi 2019): confusion → self-actualization</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- UNIT III -->
+  <div class="unit-card u3">
+    <div class="unit-header">
+      <div class="unit-badge">🔗</div>
+      <div>
+        <div class="unit-title">Counselling Addictions</div>
+        <div class="unit-hours">Unit III · 10 hours</div>
+      </div>
+      <div class="unit-num">III</div>
+    </div>
+    <div class="unit-body">
+
+      <div class="section-label">Core Concepts</div>
+
+      <div class="topic" onclick="toggle(this)">
+        <div class="topic-dot"></div>
+        <div class="topic-text">Substance Use → Abuse → Dependence</div>
+        <span class="toggle-hint">▾</span>
+      </div>
+      <div class="subtopics">
+        <div class="subtopic">Use = simply consuming; Abuse = negative consequences</div>
+        <div class="subtopic">Dependence = physical & psychological need</div>
+        <div class="subtopic">Addiction = chronic, relapsing, compulsive use despite harm</div>
+      </div>
+
+      <div class="topic" onclick="toggle(this)">
+        <div class="topic-dot"></div>
+        <div class="topic-text">DSM-5 Symptoms & 4 Categories</div>
+        <span class="toggle-hint">▾</span>
+      </div>
+      <div class="subtopics">
+        <div class="subtopic">Impaired control</div>
+        <div class="subtopic">Social problems</div>
+        <div class="subtopic">Risky use</div>
+        <div class="subtopic">Drug effects (tolerance + withdrawal)</div>
+      </div>
+
+      <div class="topic" onclick="toggle(this)">
+        <div class="topic-dot"></div>
+        <div class="topic-text">Stages of Addiction (6)</div>
+        <span class="toggle-hint">▾</span>
+      </div>
+      <div class="subtopics">
+        <div class="subtopic">1. Initial use → 2. Abuse → 3. Tolerance</div>
+        <div class="subtopic">4. Dependence → 5. Addiction → 6. Relapse</div>
+      </div>
+
+      <div class="topic" onclick="toggle(this)">
+        <div class="topic-dot"></div>
+        <div class="topic-text">Obsession vs Addiction</div>
+        <span class="toggle-hint">▾</span>
+      </div>
+      <div class="subtopics">
+        <div class="subtopic">Obsession: thoughts/images → reduce anxiety</div>
+        <div class="subtopic">Addiction: compulsive substance/behaviour → pleasure/withdrawal relief</div>
+      </div>
+
+      <div class="topic" onclick="toggle(this)">
+        <div class="topic-dot"></div>
+        <div class="topic-text">Multiple Substance Use & Dual Diagnosis</div>
+        <span class="toggle-hint">▾</span>
+      </div>
+      <div class="subtopics">
+        <div class="subtopic">Polysubstance: intentional vs unintentional</div>
+        <div class="subtopic">Dual diagnosis = SUD + mental health disorder simultaneously</div>
+        <div class="subtopic">Codependency: enabling, stressful cycle, delays recovery</div>
+      </div>
+
+      <div class="section-label">Models of Addiction (8)</div>
+
+      <div class="topic" onclick="toggle(this)">
+        <div class="topic-dot"></div>
+        <div class="topic-text">All 8 Models</div>
+        <span class="toggle-hint">▾</span>
+      </div>
+      <div class="subtopics">
+        <div class="subtopic">Social/Environmental — social norms, poverty, access</div>
+        <div class="subtopic">Genetic — dopamine/serotonin/GABA variations; twin studies</div>
+        <div class="subtopic">Personality — sensation-seeking, impulsivity, neuroticism</div>
+        <div class="subtopic">Coping — self-medication for trauma/stress (links to dual diagnosis)</div>
+        <div class="subtopic">Social Learning — observational learning, vicarious reinforcement</div>
+        <div class="subtopic">Conditioning — classical (cues → cravings) + operant (reward)</div>
+        <div class="subtopic">Compulsive — loss of control, habit formation, brain circuit disruption</div>
+        <div class="subtopic">Biopsychosocial — biological + psychological + social (most comprehensive)</div>
+      </div>
+
+      <div class="section-label">Transtheoretical Model (TTM)</div>
+
+      <div class="topic" onclick="toggle(this)">
+        <div class="topic-dot"></div>
+        <div class="topic-text">6 Stages of Change</div>
+        <span class="toggle-hint">▾</span>
+      </div>
+      <div class="subtopics">
+        <div class="subtopic">Precontemplation — unaware; no intent in 6 months</div>
+        <div class="subtopic">Contemplation — aware, ambivalent; intent in 6 months</div>
+        <div class="subtopic">Preparation — active planning; ready in 30 days</div>
+        <div class="subtopic">Action — changed behaviour within last 6 months</div>
+        <div class="subtopic">Maintenance — sustained 6+ months; prevent relapse</div>
+        <div class="subtopic">Termination — rarely reached; no desire to return</div>
+      </div>
+
+      <div class="topic" onclick="toggle(this)">
+        <div class="topic-dot"></div>
+        <div class="topic-text">Processes of Change</div>
+        <span class="toggle-hint">▾</span>
+      </div>
+      <div class="subtopics">
+        <div class="subtopic">Cognitive/Experiential: Consciousness raising, Emotional arousal, Self re-evaluation, Environmental re-evaluation, Social liberation</div>
+        <div class="subtopic">Behavioural: Self-liberation, Stimulus control, Reinforcement management, Helping relationships</div>
+      </div>
+
+      <div class="topic" onclick="toggle(this)">
+        <div class="topic-dot"></div>
+        <div class="topic-text">Markers of Change</div>
+        <span class="toggle-hint">▾</span>
+      </div>
+      <div class="subtopics">
+        <div class="subtopic">Behavioural: reduced use, healthier activities</div>
+        <div class="subtopic">Emotional: improved mood, reduced cravings</div>
+        <div class="subtopic">Cognitive: shifting attitudes, identifying triggers</div>
+        <div class="subtopic">Social: stronger support, improved communication</div>
+      </div>
+
+      <div class="section-label">Relapse</div>
+
+      <div class="topic" onclick="toggle(this)">
+        <div class="topic-dot"></div>
+        <div class="topic-text">Relapse vs Slip</div>
+        <span class="toggle-hint">▾</span>
+      </div>
+      <div class="subtopics">
+        <div class="subtopic">Relapse = significant return, repeated use, sets progress back</div>
+        <div class="subtopic">Slip = brief, unplanned, one-time; wake-up call</div>
+      </div>
+
+      <div class="topic" onclick="toggle(this)">
+        <div class="topic-dot"></div>
+        <div class="topic-text">Relapse Prevention</div>
+        <span class="toggle-hint">▾</span>
+      </div>
+      <div class="subtopics">
+        <div class="subtopic">1. Identify triggers (internal & external)</div>
+        <div class="subtopic">2. Strategies: cognitive restructuring, urge surfing, exposure</div>
+        <div class="subtopic">3. Build support system</div>
+        <div class="subtopic">4. Develop relapse prevention plan</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- UNIT IV -->
+  <div class="unit-card u4">
+    <div class="unit-header">
+      <div class="unit-badge">📊</div>
+      <div>
+        <div class="unit-title">Testing & Assessment in Counselling</div>
+        <div class="unit-hours">Unit IV · 10 hours</div>
+      </div>
+      <div class="unit-num">IV</div>
+    </div>
+    <div class="unit-body">
+
+      <div class="section-label">Tests & Test Scores</div>
+
+      <div class="topic" onclick="toggle(this)">
+        <div class="topic-dot"></div>
+        <div class="topic-text">History of Testing in Counselling</div>
+        <span class="toggle-hint">▾</span>
+      </div>
+      <div class="subtopics">
+        <div class="subtopic">Roots in 19th century individual differences study</div>
+        <div class="subtopic">WWI: Army Alpha & Beta tests (Otis, Yerkes, Binet)</div>
+        <div class="subtopic">1930s: vocational testing (Great Depression)</div>
+        <div class="subtopic">1957: Sputnik → NDEA → talent identification</div>
+        <div class="subtopic">1970s–80s: NEA moratorium criticism</div>
+      </div>
+
+      <div class="topic" onclick="toggle(this)">
+        <div class="topic-dot"></div>
+        <div class="topic-text">Problems & Potential of Tests</div>
+        <span class="toggle-hint">▾</span>
+      </div>
+      <div class="subtopics">
+        <div class="subtopic">Problems: dependency, prejudice, cultural bias, invasion of privacy</div>
+        <div class="subtopic">Potential: self-understanding, guide counsellor decisions</div>
+        <div class="subtopic">Psychometrics vs Edumetrics</div>
+      </div>
+
+      <div class="section-label">Qualities of a Good Test</div>
+
+      <div class="topic" onclick="toggle(this)">
+        <div class="topic-dot"></div>
+        <div class="topic-text">Validity (4 types)</div>
+        <span class="toggle-hint">▾</span>
+      </div>
+      <div class="subtopics">
+        <div class="subtopic">Content (Face) — appears to measure what it should</div>
+        <div class="subtopic">Construct — what is the test really measuring?</div>
+        <div class="subtopic">Criterion — concurrent (now) vs predictive (future)</div>
+        <div class="subtopic">Consequential — social implications of test use</div>
+      </div>
+
+      <div class="topic" onclick="toggle(this)">
+        <div class="topic-dot"></div>
+        <div class="topic-text">Reliability (3 methods)</div>
+        <span class="toggle-hint">▾</span>
+      </div>
+      <div class="subtopics">
+        <div class="subtopic">Test-retest</div>
+        <div class="subtopic">Parallel/alternate form</div>
+        <div class="subtopic">Internal consistency (split-half)</div>
+      </div>
+
+      <div class="topic" onclick="toggle(this)">
+        <div class="topic-dot"></div>
+        <div class="topic-text">Standardization & Norms</div>
+        <span class="toggle-hint">▾</span>
+      </div>
+      <div class="subtopics">
+        <div class="subtopic">Uniform conditions for administration & scoring</div>
+        <div class="subtopic">Norms = average performance of specified groups</div>
+        <div class="subtopic">Risk: norms may exclude minorities; establish local norms</div>
+      </div>
+
+      <div class="section-label">Classification of Tests</div>
+
+      <div class="topic" onclick="toggle(this)">
+        <div class="topic-dot"></div>
+        <div class="topic-text">Intelligence / Aptitude Tests</div>
+        <span class="toggle-hint">▾</span>
+      </div>
+      <div class="subtopics">
+        <div class="subtopic">Stanford-Binet (Terman, 1916)</div>
+        <div class="subtopic">Wechsler scales: WPPSI-III, WISC-IV, WAIS-IV</div>
+        <div class="subtopic">Group: Otis-Lennon, Cognitive Abilities Test</div>
+        <div class="subtopic">Aptitude batteries: SAT, ACT, DAT, MAT</div>
+      </div>
+
+      <div class="topic" onclick="toggle(this)">
+        <div class="topic-dot"></div>
+        <div class="topic-text">Interest / Career Tests</div>
+        <span class="toggle-hint">▾</span>
+      </div>
+      <div class="subtopics">
+        <div class="subtopic">Strong Interest Inventory (SII) — Holland RIASEC</div>
+        <div class="subtopic">Kuder OIS — 10 broad career areas</div>
+        <div class="subtopic">Career Beliefs Inventory (Krumboltz)</div>
+      </div>
+
+      <div class="topic" onclick="toggle(this)">
+        <div class="topic-dot"></div>
+        <div class="topic-text">Personality Tests</div>
+        <span class="toggle-hint">▾</span>
+      </div>
+      <div class="subtopics">
+        <div class="subtopic">Objective: MMPI-2 (10 clinical scales, L/F/K validity)</div>
+        <div class="subtopic">MBTI — Jungian; EI, SN, TF, JP → 16 types</div>
+        <div class="subtopic">Others: EPPS, CPI, 16PF, STAI</div>
+        <div class="subtopic">Projective: Rorschach (1921), TAT, HTP</div>
+      </div>
+
+      <div class="topic" onclick="toggle(this)">
+        <div class="topic-dot"></div>
+        <div class="topic-text">Achievement Tests</div>
+        <span class="toggle-hint">▾</span>
+      </div>
+      <div class="subtopics">
+        <div class="subtopic">Teacher-made vs standardized</div>
+        <div class="subtopic">Batteries: Iowa, Stanford, Terra Nova, Wide Range</div>
+        <div class="subtopic">Adult: GED; Professional: NCE, Law SAT</div>
+      </div>
+
+      <div class="section-label">Administration & Assessment</div>
+
+      <div class="topic" onclick="toggle(this)">
+        <div class="topic-dot"></div>
+        <div class="topic-text">4 Types of Test Interpretation</div>
+        <span class="toggle-hint">▾</span>
+      </div>
+      <div class="subtopics">
+        <div class="subtopic">Descriptive — current status</div>
+        <div class="subtopic">Genetic — how they got here</div>
+        <div class="subtopic">Predictive — forecasting future</div>
+        <div class="subtopic">Evaluative — recommendations</div>
+      </div>
+
+      <div class="topic" onclick="toggle(this)">
+        <div class="topic-dot"></div>
+        <div class="topic-text">Assessment & MSE</div>
+        <span class="toggle-hint">▾</span>
+      </div>
+      <div class="subtopics">
+        <div class="subtopic">6 purposes of assessment (Cormier & Cormier)</div>
+        <div class="subtopic">Mental Status Examination (MSE): appearance, mood, affect, speech, thought, cognition, insight</div>
+        <div class="subtopic">Methods: structured interviews, observation, questionnaires</div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<script>
+  function toggle(topicEl) {
+    const subs = topicEl.nextElementSibling;
+    if (!subs || !subs.classList.contains('subtopics')) return;
+    subs.classList.toggle('open');
+    const hint = topicEl.querySelector('.toggle-hint');
+    if (hint) hint.textContent = subs.classList.contains('open') ? '▴' : '▾';
+  }
+
+  let allOpen = false;
+  function toggleAll() {
+    allOpen = !allOpen;
+    document.querySelectorAll('.subtopics').forEach(el => {
+      el.classList.toggle('open', allOpen);
+    });
+    document.querySelectorAll('.toggle-hint').forEach(el => {
+      el.textContent = allOpen ? '▴' : '▾';
+    });
+    document.querySelector('.expand-all-btn').textContent = allOpen ? 'Collapse All' : 'Expand All Subtopics';
+  }
+</script>
+
+</body>
+</html>
